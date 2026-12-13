@@ -736,7 +736,7 @@ test('seesaw staff live clamp/length/response, narrow layout, storage and reset'
   await page.waitForFunction(()=>document.body.dataset.phase==='play');
   await page.locator('#pause').click();
   assert.equal(await page.locator('#tuning-live-game').textContent(),'+10.0°');
-  for(const length of [25,50,70,100]){
+  for(const length of [70,100,130]){
     await page.locator('#tuning-boardLength').fill(String(length));
     const g=await page.evaluate(()=>({scene:document.querySelector('#scene').clientWidth,board:parseFloat(document.querySelector('#platform').style.width)}));
     assert.ok(Math.abs(g.board-g.scene*.7*length/100)<.01);
@@ -751,7 +751,7 @@ test('seesaw staff live clamp/length/response, narrow layout, storage and reset'
   await page.screenshot({path:resolve(site,'../test-results/seesaw-tuning-narrow.png'),fullPage:true});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.reload();await page.waitForFunction(()=>document.body.dataset.appReady==='true');
-  for(const [key,value]of Object.entries({angleGain:'3.1',maxGameAngle:'35',boardLength:'100',objectResponse:'2'}))assert.equal(await page.locator('#tuning-'+key).inputValue(),value);
+  for(const [key,value]of Object.entries({angleGain:'3.1',maxGameAngle:'35',boardLength:'130',objectResponse:'2'}))assert.equal(await page.locator('#tuning-'+key).inputValue(),value);
   await page.locator('#device-tuning summary').click();await page.locator('#tuning-reset').click();
   for(const [key,value]of Object.entries({angleGain:'1',maxGameAngle:'30',boardLength:'100',objectResponse:'1'}))assert.equal(await page.locator('#tuning-'+key).inputValue(),value);
   assert.deepEqual(errors,[]);
@@ -995,12 +995,12 @@ test('Face model failure releases host camera/worker and the game still finishes
   await page.locator('#result').waitFor({state:'visible',timeout:15000});assert.equal(await page.evaluate(()=>sharedAudit.photos.photos.length),0);assert.equal(await page.locator('#gift-open').isVisible(),true);assert.deepEqual(errors,[]);
 });
 
-test('seesaw emoji-only objects ignore legacy style and keep custom image import, plus 25% physical fall',async t=>{
+test('seesaw emoji-only objects ignore legacy style and keep custom image import, plus 70% physical fall',async t=>{
   const {page,errors}=await pageFor(t);
   await page.addInitScript(()=>localStorage.setItem('keep-the-egg:object-style','svg'));
   await launch(page,'seesaw');
   assert.equal(await page.locator('#object-style').count(),0);
-  for(const type of ['EGG','SOCCER_BALL','BASKETBALL','APPLE','CHICK','PEAR','CHESTNUT','MAPLE','LEAF','PUMPKIN','MUSHROOM']){
+  for(const type of ['EGG','SOCCER_BALL','BASKETBALL','APPLE','CHICK','PEAR','CHESTNUT','MAPLE','LEAF','PUMPKIN','MUSHROOM','SANTA','CHRISTMAS_TREE','SNOWMAN','SNOWFLAKE','PRESENT']){
     const choice=page.locator(`[data-object="${type}"]`);await choice.click();
     assert.equal(await choice.locator('svg').count(),0);assert.equal(await choice.locator('[role=img]').count(),1);
   }
@@ -1013,13 +1013,13 @@ test('seesaw emoji-only objects ignore legacy style and keep custom image import
   await page.waitForFunction(()=>document.querySelector('[data-object="IMAGE_FILE"] img'));
   await page.locator('[data-object="EGG"]').click();await page.locator('#mode').selectOption('test');await page.locator('#center').click();
   await page.locator('#device-tuning summary').click();
-  assert.equal(await page.locator('#tuning-boardLength').getAttribute('min'),'25');assert.equal(await page.locator('#tuning-boardLength').getAttribute('max'),'100');
-  await page.locator('#tuning-boardLength').fill('25');await page.locator('#tuning-angleGain').fill('3');await page.locator('#tilt').fill('5');
+  assert.equal(await page.locator('#tuning-boardLength').getAttribute('min'),'70');assert.equal(await page.locator('#tuning-boardLength').getAttribute('max'),'130');
+  await page.locator('#tuning-boardLength').fill('70');await page.locator('#tuning-angleGain').fill('3');await page.locator('#tilt').fill('5');
   await page.locator('[data-game-mode="SURVIVAL"]').click();await page.locator('#start').click();await page.waitForFunction(()=>document.body.dataset.phase==='play');
   const geometry=await page.evaluate(()=>({scene:document.querySelector('#scene').clientWidth,board:parseFloat(document.querySelector('#platform').style.width)}));
   await page.locator('#result').waitFor({state:'visible',timeout:15000});
   const data=await page.evaluate(()=>({trial:JSON.parse(localStorage.getItem('keep-the-egg:last-trial')),scene:document.querySelector('#scene').clientWidth,board:parseFloat(document.querySelector('#platform').style.width)}));
-  assert.equal(data.trial.summary.dropCount,1);assert.equal(data.trial.summary.boardLength,.25);assert.ok(data.trial.summary.survivalTime<3);assert.ok(Math.abs(geometry.board-geometry.scene*.7*.25)<.01);assert.equal(data.trial.metadata.objectStyle,'emoji');assert.deepEqual(errors,[]);
+  assert.equal(data.trial.summary.dropCount,1);assert.equal(data.trial.summary.boardLength,.7);assert.ok(Math.abs(data.trial.summary.survivalTime - 4.62) < .1);assert.ok(Math.abs(geometry.board-geometry.scene*.7*.7)<.01);assert.equal(data.trial.metadata.objectStyle,'emoji');assert.deepEqual(errors,[]);
 });
 
 test('scheduled-only 30s capture pauses with the game, saves all four including final, and cleans up through PHOTO GIFT',async t=>{
