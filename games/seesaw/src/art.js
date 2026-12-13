@@ -1,4 +1,5 @@
-export const emojiObjects = { EGG:'🥚', BALL:'⚽', SOCCER_BALL:'⚽', BASKETBALL:'🏀', APPLE:'🍎', CHICK:'🐤', PEAR:'🍐', CHESTNUT:'🌰', MAPLE:'🍁', LEAF:'🍂', PUMPKIN:'🎃', MUSHROOM:'🍄' };
+export const emojiObjects = { EGG:'🥚', BALL:'⚽', SOCCER_BALL:'⚽', BASKETBALL:'🏀', APPLE:'🍎', CHICK:'🐤', PEAR:'🍐', CHESTNUT:'🌰', MAPLE:'🍁', LEAF:'🍂', PUMPKIN:'🎃', MUSHROOM:'🍄',
+ SANTA:'🎅', CHRISTMAS_TREE:'🎄', SNOWMAN:'⛄', SNOWFLAKE:'❄️', PRESENT:'🎁' };
 export function emojiCanvas(type) {
   const source=document.createElement('canvas');source.width=160;source.height=180;
   const ctx=source.getContext('2d');ctx.font='128px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.fillText(emojiObjects[type] || '●',80,140);

@@ -222,11 +222,11 @@ test("smile holds tolerate 450ms inference cadence and a mostly visible face at 
     false,
   );
 });
-test("board range clamps persisted values to 25..100 percent, keeps default and old 70..100 behavior", () => {
-  for (const value of [0.25, 0.5, 0.7, 1])
+test("board range clamps persisted values to 70..130 percent, keeps default and old 70..100 behavior", () => {
+  for (const value of [0.7, 1, 1.3])
     assert.equal(sanitizeTuning({ boardLength: value }).boardLength, value);
-  assert.equal(sanitizeTuning({ boardLength: 1.3 }).boardLength, 1);
-  assert.equal(sanitizeTuning({ boardLength: 0.1 }).boardLength, 0.25);
+  assert.equal(sanitizeTuning({ boardLength: 1.4 }).boardLength, 1.3);
+  assert.equal(sanitizeTuning({ boardLength: 0.25 }).boardLength, 0.7);
   assert.equal(sanitizeTuning().boardLength, 1);
 });
 

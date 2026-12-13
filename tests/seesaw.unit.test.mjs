@@ -46,9 +46,23 @@ test('PC/simulated +/-5 degrees with gain3/4 actually falls off both normalized 
   }
 });
 
-test('25/50/70/100 percent boards share geometry, contact, physical speed and normalized fall boundary', () => {
+test('winter objects follow the egg trajectory to either edge with staff tuning', () => {
+  for (const length of [.7, 1, 1.3]) for (const angle of [-12, 12]) {
+    const options = { length, angle, gain: 3, response: 1.5 };
+    const egg = run(options);
+    for (const objectType of ['SANTA', 'CHRISTMAS_TREE', 'SNOWMAN', 'SNOWFLAKE', 'PRESENT']) {
+      const game = run({ ...options, objectType });
+      assert.equal(game.drops, 1);
+      assert.equal(game.elapsed, egg.elapsed);
+      assert.equal(game.position, egg.position);
+      assert.equal(game.samples[0].gameAngle, Math.sign(angle) * 30);
+    }
+  }
+});
+
+test('70/100/130 percent boards share geometry, contact, physical speed and normalized fall boundary', () => {
   const times = [];
-  for (const length of [.25,.5,.7,1]) {
+  for (const length of [.7,1,1.3]) {
     const game = run({length}); times.push(game.elapsed);
     const geo = sceneGeometry(1000,500,1,15,60,0,length);
     const middle = sceneGeometry(1000,500,0,15,60,0,length);
@@ -106,7 +120,7 @@ test('storage persists/resets settings and survives malformed, blocked or unavai
   }
   const blocked=new DeviceTuning({getItem(){throw Error('blocked')},setItem(){throw Error('quota')}});
   blocked.configure({angleGain:3});assert.equal(blocked.saved,false);assert.equal(blocked.values.angleGain,3);
-  assert.deepEqual(sanitizeTuning({angleGain:Infinity,boardLength:-1,maxGameAngle:99,objectResponse:NaN}), {...tuningDefaults,boardLength:.25,maxGameAngle:35});
+  assert.deepEqual(sanitizeTuning({angleGain:Infinity,boardLength:-1,maxGameAngle:99,objectResponse:NaN}), {...tuningDefaults,boardLength:.7,maxGameAngle:35});
 });
 
 test('PHONE CONTROLLER packets, calibration, replay protection, freshness and LOCAL TILT/BODY sensitivity regressions', () => {
